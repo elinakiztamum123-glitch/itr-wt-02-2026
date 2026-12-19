@@ -1,20 +1,19 @@
 import sqlite3
+import sys
 from pathlib import Path
 
-from blog.exceptions import UserNotFoundException
-from blog.person.name import Name
+from blog.commands.arguments import Arguments
+from blog.commands.create_user_command import CreateUserCommand
+from blog.exceptions import AppException
 from blog.repositories.users.sqlite import SqliteUsersRepository
-from blog.user import User
-from blog.uuid import UUID
 
 connection = sqlite3.connect(Path(__file__).parent / "blog.sqlite")
-users_repository = SqliteUsersRepository(connection)
-
-uuid = UUID.random()
-users_repository.save(User(uuid, f"ivan_{str(uuid)[:8]}", Name("Иван", "Иванов")))
+command = CreateUserCommand(SqliteUsersRepository(connection))
 
 try:
-    print(users_repository.get(uuid))
-    print(users_repository.get(UUID.random()))
-except UserNotFoundException as error:
+    command.handle(Arguments.from_argv(sys.argv[1:]))
+except AppException as error:
     print(error)
+    sys.exit(1)
+
+print("Пользователь создан")

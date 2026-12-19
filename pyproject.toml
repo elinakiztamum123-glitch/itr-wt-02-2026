@@ -7,6 +7,12 @@ dependencies = [
     "requests>=2.34.2",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
+
 [tool.uv]
 package = false
 
@@ -14,7 +20,12 @@ package = false
 line-length = 100
 target-version = "py313"
 
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
 [tool.ruff.lint.per-file-ignores]
 # При монтировании из Windows Docker показывает обычные модули как исполняемые файлы.
 "blog/**/*.py" = ["EXE002"]
 "./*.py" = ["EXE002"]
+"tests/**/*.py" = ["EXE002"]

@@ -13,6 +13,7 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-install-project
 WORKDIR /app
 RUN uv sync --frozen
+RUN uv pip install --python /opt/venv/bin/python pip
 
 COPY . .
 
