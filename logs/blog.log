@@ -1,0 +1,8 @@
+[2026-12-12 08:20:08,166] blog.INFO: Create user command started
+[2026-12-12 08:20:08,168] blog.INFO: User created: c4ba10f9-4738-40fa-b1e3-0267e13b8576
+[2026-12-12 08:20:24,364] blog.INFO: Create user command started
+[2026-12-12 08:20:24,364] blog.WARNING: User already exists: u1
+[2026-12-12 08:21:27,561] blog.INFO: Create user command started
+[2026-12-12 08:21:27,562] blog.WARNING: User already exists: u1
+[2026-12-12 08:21:48,328] blog.INFO: Create user command started
+[2026-12-12 08:21:48,328] blog.WARNING: User already exists: u1
