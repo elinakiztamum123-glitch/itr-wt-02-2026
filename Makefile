@@ -29,6 +29,3 @@ exec:
 pull:
 	docker compose pull
 
-
-shell:
-	docker compose exec app bash

@@ -13,7 +13,8 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+
 [tool.ruff.lint.per-file-ignores]
 # При монтировании из Windows Docker показывает обычные модули как исполняемые файлы.
 "blog/**/*.py" = ["EXE002"]
-"main.py" = ["EXE002"]
+"./*.py" = ["EXE002"]
