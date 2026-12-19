@@ -23,3 +23,7 @@ ArgumentsException = ArgumentException
 
 class HttpException(AppException):
     pass
+
+
+class NotFoundException(AppException):
+    pass

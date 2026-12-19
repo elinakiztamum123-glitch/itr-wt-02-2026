@@ -1,14 +1,12 @@
-import sqlite3
 import sys
-from pathlib import Path
 
 from blog.commands.arguments import Arguments
 from blog.commands.create_user_command import CreateUserCommand
 from blog.exceptions import AppException
-from blog.repositories.users.sqlite import SqliteUsersRepository
+from bootstrap import build_container
 
-connection = sqlite3.connect(Path(__file__).parent / "blog.sqlite")
-command = CreateUserCommand(SqliteUsersRepository(connection))
+container = build_container()
+command = container.get(CreateUserCommand)
 
 try:
     command.handle(Arguments.from_argv(sys.argv[1:]))

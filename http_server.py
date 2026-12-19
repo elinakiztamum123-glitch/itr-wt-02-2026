@@ -1,7 +1,5 @@
 import logging
-import sqlite3
 from collections.abc import Iterable
-from pathlib import Path
 from wsgiref.simple_server import make_server
 from wsgiref.types import StartResponse, WSGIEnvironment
 
@@ -12,16 +10,15 @@ from blog.http.actions.users.delete_user import DeleteUser
 from blog.http.actions.users.find_by_username import FindByUsername
 from blog.http.request import Request
 from blog.http.response import ErrorResponse
-from blog.repositories.users.sqlite import SqliteUsersRepository
+from bootstrap import build_container
 
 logger = logging.getLogger(__name__)
-connection = sqlite3.connect(Path(__file__).parent / "blog.sqlite")
-users_repository = SqliteUsersRepository(connection)
+container = build_container()
 
-routes: dict[str, dict[str, Action]] = {
-    "DELETE": {"/users/delete": DeleteUser(users_repository)},
-    "GET": {"/users/show": FindByUsername(users_repository)},
-    "POST": {"/users/create": CreateUser(users_repository)},
+routes: dict[str, dict[str, type[Action]]] = {
+    "DELETE": {"/users/delete": DeleteUser},
+    "GET": {"/users/show": FindByUsername},
+    "POST": {"/users/create": CreateUser},
 }
 
 
@@ -34,8 +31,8 @@ def application(environ: WSGIEnvironment, start_response: StartResponse) -> Iter
     except HttpException as error:
         return ErrorResponse(str(error)).send(start_response)
 
-    action = routes.get(method, {}).get(path)
-    if action is None:
+    action_type = routes.get(method, {}).get(path)
+    if action_type is None:
         allowed = [verb for verb, paths in routes.items() if path in paths]
         if allowed:
             return ErrorResponse(f"Method not allowed: {method} {path}", status=405).send(
@@ -44,6 +41,7 @@ def application(environ: WSGIEnvironment, start_response: StartResponse) -> Iter
         return ErrorResponse(f"Route not found: {method} {path}", status=404).send(start_response)
 
     try:
+        action = container.get(action_type)
         response = action.handle(request)
     except Exception:
         logger.exception("Request failed: %s %s", method, path)

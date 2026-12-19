@@ -9,7 +9,7 @@ from blog.http.actions.users.find_by_username import FindByUsername
 from blog.http.request import Request
 from blog.http.response import Response
 
-# При импорте http_server открывается blog.sqlite, и маршруты получают общий репозиторий.
+# При импорте http_server контейнер открывает общее соединение с blog.sqlite.
 # Тесты с запросами к базе зависят от её содержимого и могут менять данные друг друга.
 # Для изоляции можно создавать маршруты с новым InMemoryUsersRepository в каждом тесте.
 from http_server import application
