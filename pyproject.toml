@@ -4,6 +4,7 @@ description = "Информационно-технологические реш�
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "python-dotenv>=1.2.4",
     "requests>=2.34.2",
 ]
 
