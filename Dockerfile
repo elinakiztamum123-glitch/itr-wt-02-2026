@@ -17,4 +17,4 @@ RUN uv pip install --python /opt/venv/bin/python pip
 
 COPY . .
 
-CMD ["sleep", "infinity"]
+CMD ["python", "http_server.py"]
