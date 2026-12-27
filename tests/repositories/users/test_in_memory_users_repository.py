@@ -4,11 +4,10 @@ from blog.exceptions import UserNotFoundException
 from blog.person.name import Name
 from blog.repositories.users.in_memory import InMemoryUsersRepository
 from blog.user import User
-from blog.uuid import UUID
 
 
 def make_user(username: str) -> User:
-    return User(UUID.random(), username, Name("Ivan", "Ivanov"))
+    return User.create_from(username, "secret", Name("Ivan", "Ivanov"))
 
 
 def test_it_saves_and_finds_user_by_uuid() -> None:

@@ -7,7 +7,6 @@ from blog.exceptions import UserNotFoundException
 from blog.person.name import Name
 from blog.repositories.users.sqlite import SqliteUsersRepository
 from blog.user import User
-from blog.uuid import UUID
 from init_db import create_schema
 
 
@@ -20,7 +19,7 @@ def connection() -> Iterable[sqlite3.Connection]:
 
 
 def make_user(username: str = "ivan") -> User:
-    return User(UUID.random(), username, Name("ivan", "ivanov"))
+    return User.create_from(username, "secret", Name("ivan", "ivanov"))
 
 
 def test_it_saves_and_finds_user_by_uuid(connection: sqlite3.Connection) -> None:
@@ -54,6 +53,6 @@ def test_it_update_name_of_existing_user(connection: sqlite3.Connection) -> None
 
     repository.save(user)
 
-    repository.save(User(user.uuid, user.username, Name("ivan", "Petrov")))
+    repository.save(User(user.uuid, user.username, user.hashed_password, Name("ivan", "Petrov")))
 
     assert repository.get(user.uuid).name == Name("ivan", "Petrov")

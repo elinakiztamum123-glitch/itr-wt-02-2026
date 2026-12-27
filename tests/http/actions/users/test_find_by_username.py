@@ -4,13 +4,12 @@ from blog.http.actions.users.find_by_username import FindByUsername
 from blog.person.name import Name
 from blog.repositories.users.in_memory import InMemoryUsersRepository
 from blog.user import User
-from blog.uuid import UUID
 from tests.http.helpers import make_request
 
 
 def make_repository() -> InMemoryUsersRepository:
     repository = InMemoryUsersRepository()
-    repository.save(User(UUID.random(), "ivan", Name("Ivan", "Nikitin")))
+    repository.save(User.create_from("ivan", "secret", Name("Ivan", "Nikitin")))
     return repository
 
 

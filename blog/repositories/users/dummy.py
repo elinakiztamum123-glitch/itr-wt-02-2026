@@ -13,4 +13,4 @@ class DummyUsersRepository(InMemoryUsersRepository):
         raise UserNotFoundException("Not found")
 
     def get_by_username(self, username: str) -> User:
-        return User(UUID.random(), "user123", Name("first", "last"))
+        return User.create_from("user123", "password", Name("first", "last"))

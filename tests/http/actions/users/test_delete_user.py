@@ -5,13 +5,12 @@ from blog.http.actions.users.find_by_username import FindByUsername
 from blog.person.name import Name
 from blog.repositories.users.in_memory import InMemoryUsersRepository
 from blog.user import User
-from blog.uuid import UUID
 from tests.http.helpers import make_request
 
 
 def test_it_deletes_user_by_username() -> None:
     repository = InMemoryUsersRepository()
-    repository.save(User(UUID.random(), "ivan", Name("Ivan", "Nikitin")))
+    repository.save(User.create_from("ivan", "secret", Name("Ivan", "Nikitin")))
     action = DeleteUser(repository)
 
     response = action.handle(make_request("DELETE", "/users/delete", query="username=ivan"))

@@ -8,6 +8,13 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from blog.container.di_container import DIContainer
+from blog.http.auth.authentication import PasswordAuthentication, TokenAuthentication
+from blog.http.auth.bearer_token_authentication import BearerTokenAuthentication
+from blog.http.auth.json_body_password_authentication import JsonBodyPasswordAuthentication
+from blog.repositories.auth_tokens.interface import AuthTokensRepository
+from blog.repositories.auth_tokens.sqlite import SqliteAuthTokensRepository
+from blog.repositories.posts.interface import PostsRepository
+from blog.repositories.posts.sqlite import SqlitePostsRepository
 from blog.repositories.users.interface import UsersRepository
 from blog.repositories.users.sqlite import SqliteUsersRepository
 
@@ -78,6 +85,10 @@ def build_container() -> DIContainer:
 
     db_path = BASE_DIR / os.environ.get("SQLITE_DB_PATH", "blog.sqlite")
     container.bind(sqlite3.Connection, sqlite3.connect(db_path))
+    container.bind(AuthTokensRepository, SqliteAuthTokensRepository)
+    container.bind(PostsRepository, SqlitePostsRepository)
     container.bind(UsersRepository, SqliteUsersRepository)
 
+    container.bind(PasswordAuthentication, JsonBodyPasswordAuthentication)
+    container.bind(TokenAuthentication, BearerTokenAuthentication)
     return container

@@ -14,8 +14,8 @@ class SqliteUsersRepository(UsersRepository):
     def save(self, user: User) -> None:
         self._connection.execute(
             """
-            INSERT INTO users (uuid, username, first_name, last_name)
-            VALUES (:uuid, :username, :first_name, :last_name)
+            INSERT INTO users (uuid, username, password, first_name, last_name)
+            VALUES (:uuid, :username, :password, :first_name, :last_name)
             ON CONFLICT (uuid) DO UPDATE SET
             first_name = :first_name,
             last_name = :last_name
@@ -23,6 +23,7 @@ class SqliteUsersRepository(UsersRepository):
             {
                 "uuid": str(user.uuid),
                 "username": user.username,
+                "password": user.hashed_password,
                 "first_name": user.name.first_name,
                 "last_name": user.name.last_name,
             },
@@ -32,7 +33,7 @@ class SqliteUsersRepository(UsersRepository):
     def get(self, uuid: UUID) -> User:
         cursor = self._connection.execute(
             """
-            SELECT uuid, username, first_name, last_name FROM users WHERE uuid = :uuid
+            SELECT uuid, username, password, first_name, last_name FROM users WHERE uuid = :uuid
             """,
             {"uuid": str(uuid)},
         )
@@ -41,7 +42,7 @@ class SqliteUsersRepository(UsersRepository):
     def get_by_username(self, username: str) -> User:
         cursor = self._connection.execute(
             """
-            SELECT uuid, username, first_name, last_name FROM users WHERE username = :username
+            SELECT uuid, username, password, first_name, last_name FROM users WHERE username = :username
             """,
             {"username": username},
         )
@@ -56,7 +57,9 @@ class SqliteUsersRepository(UsersRepository):
             raise UserNotFoundException(f"User not found: {uuid}")
 
     def get_all(self) -> list[User]:
-        cursor = self._connection.execute("SELECT uuid, username, first_name, last_name FROM users")
+        cursor = self._connection.execute(
+            "SELECT uuid, username, password, first_name, last_name FROM users"
+        )
         return [self._row_to_user(row) for row in cursor.fetchall()]
 
     def _fetch_user(self, cursor: sqlite3.Cursor, payload: str) -> User:
@@ -66,6 +69,7 @@ class SqliteUsersRepository(UsersRepository):
         return self._row_to_user(row)
 
     @staticmethod
-    def _row_to_user(row: tuple[str, str, str, str]) -> User:
-        uuid, username, first_name, last_name = row
-        return User(UUID(uuid), username, Name(first_name, last_name))
+    def _row_to_user(row: tuple[str, str, str | None, str, str]) -> User:
+        uuid, username, password, first_name, last_name = row
+        # У пользователей, созданных до урока 9, пароля нет
+        return User(UUID(uuid), username, password or "", Name(first_name, last_name))

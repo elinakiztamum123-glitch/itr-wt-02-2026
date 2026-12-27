@@ -67,6 +67,12 @@ class Request:
 
         return value
 
+    def json_body_string(self, field: str) -> str:
+        value = self.json_body_field(field)
+        if not isinstance(value, str):
+            raise HttpException(f"Expected a string for field: {field}")
+        return value
+
     def _read_body(self) -> bytes:
         if self._body is None:
             try:

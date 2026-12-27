@@ -5,7 +5,6 @@ from blog.http.response import ErrorResponse, Response, SuccessfulResponse
 from blog.person.name import Name
 from blog.repositories.users.interface import UsersRepository
 from blog.user import User
-from blog.uuid import UUID
 
 
 class CreateUser(Action):
@@ -14,12 +13,10 @@ class CreateUser(Action):
 
     def handle(self, request: Request) -> Response:
         try:
-            user = User(
-                UUID.random(),
-                self._text_field(request, "username"),
-                Name(
-                    self._text_field(request, "first_name"), self._text_field(request, "last_name")
-                ),
+            user = User.create_from(
+                request.json_body_string("username"),
+                request.json_body_string("password"),
+                Name(request.json_body_string("first_name"), request.json_body_string("last_name")),
             )
         except HttpException as error:
             return ErrorResponse(str(error))
@@ -30,13 +27,6 @@ class CreateUser(Action):
         self._users_repository.save(user)
 
         return SuccessfulResponse({"uuid": str(user.uuid)})
-
-    @staticmethod
-    def _text_field(request: Request, field: str) -> str:
-        value = request.json_body_field(field)
-        if not isinstance(value, str):
-            raise HttpException(f"Expected a string for field: {field}")
-        return value
 
     def _user_exists(self, username: str) -> bool:
         try:

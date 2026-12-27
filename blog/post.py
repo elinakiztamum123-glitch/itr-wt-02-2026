@@ -1,12 +1,14 @@
 from dataclasses import dataclass
 
-from blog.person.person import Person
+from blog.uuid import UUID
 
 
-@dataclass
+@dataclass(frozen=True)
 class Post:
-    author: Person
+    uuid: UUID
+    user_uuid: UUID
+    title: str
     text: str
 
     def __str__(self) -> str:
-        return f"{self.author.name} пишет: {self.text}"
+        return f"{self.user_uuid} пишет:\n{self.title}\n{self.text}"
